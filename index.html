@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
   <title>Xtream & M3U Web Player - 多畫面旗艦版</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/mpegts.js@latest/dist/mpegts.min.js"></script>
@@ -464,6 +465,7 @@
 
       const finalStreamUrl = resolveStreamUrl(ch.url);
       v.muted = true;
+      try { v.referrerPolicy = 'no-referrer'; } catch(e) {}
 
       // PPV /play?slug= links are HLS even though the proxied URL has no .m3u8;
       // decode before classifying so they are not mistaken for direct TS.
@@ -687,7 +689,7 @@
       const isSelfWorker = url.includes(WORKER_HOST);
       const finalUrl = (useProxy && !isSelfWorker) ? (WORKER_PROXY + encodeURIComponent(url)) : url;
       try {
-        const res = await fetch(finalUrl);
+        const res = await fetch(finalUrl, { referrerPolicy: 'no-referrer' });
         if (!res.ok) throw new Error("狀態碼: " + res.status);
         const text = await res.text();
         parseM3UText(text);
