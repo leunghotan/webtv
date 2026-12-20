@@ -336,7 +336,7 @@
         type: 'm3u',
         name: '第三源 (PPV)',
         url: 'https://ppv.1688848.xyz/ppv.m3u',
-        proxy: true
+        proxy: false
       }
     ];
 
@@ -448,6 +448,9 @@
       if (!rawUrl) return "";
       let target = rawUrl.trim();
       if (target.includes(WORKER_HOST)) return target;
+      // PPV upstream rejects Worker-proxied requests (incorrect-link slate);
+      // play it direct from the browser so the request comes from the home IP.
+      if (target.includes('ppv.1688848.xyz')) return target;
       return WORKER_PROXY + encodeURIComponent(target);
     }
 
