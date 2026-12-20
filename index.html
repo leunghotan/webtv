@@ -462,9 +462,20 @@
       const finalStreamUrl = resolveStreamUrl(ch.url);
       v.muted = true;
 
-      const isDirectTs = finalStreamUrl.includes('.ts') || finalStreamUrl.includes('sharewithyou') || !finalStreamUrl.includes('.m3u8');
+      // PPV /play?slug= links are HLS even though the proxied URL has no .m3u8;
+      // decode before classifying so they are not mistaken for direct TS.
+      let decodedStreamUrl = finalStreamUrl;
+      try { decodedStreamUrl = decodeURIComponent(finalStreamUrl); } catch(e) {}
+      const isPpvHls = decodedStreamUrl.includes('ppv.1688848.xyz/play') || decodedStreamUrl.includes('/play?slug=');
+      const isMp4 = decodedStreamUrl.includes('.mp4');
+      const isDirectTs = !isPpvHls && !isMp4 && (decodedStreamUrl.includes('.ts') || decodedStreamUrl.includes('sharewithyou') || !decodedStreamUrl.includes('.m3u8'));
 
-      if (isDirectTs && mpegts.getFeatureList().mseLivePlayback) {
+      if (isMp4) {
+        v.src = finalStreamUrl;
+        overlay.innerText = '\u756b\u9762 ' + (idx + 1) + ': ' + ch.name;
+        players[idx].name = ch.name;
+        v.play().catch(e => console.log('Autoplay handled:', e));
+      } else if (isDirectTs && mpegts.getFeatureList().mseLivePlayback) {
         tryMpegTs(idx, finalStreamUrl, ch.name, () => {
           tryHls(idx, finalStreamUrl, ch.name);
         });
